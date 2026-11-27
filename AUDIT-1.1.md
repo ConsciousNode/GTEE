@@ -72,3 +72,10 @@ This one is mine: I specified a parent comparison and didn't check which record 
 
 - `README.md` and `DEFAULTS.md` match the code for every `gateConfig` default and preset value I checked.
 - `batch_smoke/summary.csv` is Argon's 3-generation smoke run. Nothing passes the 1.1 gate in 3 generations, so all four arms show identical numbers; that is expected, not a bug.
+
+## Erratum (2026-11-27): the HTML pages don't run in a browser
+Found while cataloguing the studio's artifacts for the Neocities site.
+
+- `trainer.html` and `evaluator.html` both throw on load in Chromium. Their core scripts contain the line `const endTag = '</script>';`. An HTML parser ends the inline `<script>` at that literal, so the rest of the core is dropped and the UI script then fails (`Invalid or unexpected token`, then `JSON.parse` errors).
+- It's been there since Argon's first delivery (`95320e5`). Every test and experiment ran through Node (`run.js`, `run-batch.js`, `evaluator-cli.js`), which never goes through an HTML parser, so the 19/19 result and both experiments stand. I never loaded the pages in a real browser, and I should have.
+- The usual fix is `'<\/script>'`, which is the same string at runtime. But GTEE pins its own code hashes, so changing the source changes them. That needs a decision before anyone edits it, rather than a quiet patch.
